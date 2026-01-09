@@ -1,0 +1,118 @@
+{
+  "name": "BD → Email Reporte",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Ejecutar Reporte",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "bfa6105c-07a2-4783-b703-f14e25aa1fc5"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ventas WHERE fecha = '{{ $today }}'"
+      },
+      "name": "Consultar Ventas 1",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.3,
+      "position": [
+        470,
+        300
+      ],
+      "id": "3875345d-6bbf-46db-aed2-f4135c40e018",
+      "credentials": {
+        "mySql": {
+          "id": "CREDENTIAL_MYSQL_ID",
+          "name": "CREDENTIAL_MYSQL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\n// Calcular totales y formatear datos\nlet total = 0;\nfor (const item of items) {\n  total += item.json.monto;\n}\n\nreturn [{\n  json: {\n    fecha: new Date().toISOString(),\n    total_ventas: total,\n    num_transacciones: items.length,\n    detalle: items.map(i => i.json)\n  }\n}];\n"
+      },
+      "name": "Procesar Resultados 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        300
+      ],
+      "id": "d37eada8-b200-4fbf-9c9c-ef21d84bbda8"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "sendTo": "gerencia@ejemplo.com",
+        "subject": "SUBJECT_PLACEHOLDER",
+        "message": "MESSAGE_PLACEHOLDER"
+      },
+      "name": "Enviar Reporte 3",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        910,
+        300
+      ],
+      "id": "c78c1291-f78f-4f02-940b-2afb43046a50",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CREDENTIAL_GMAIL_ID",
+          "name": "CREDENTIAL_GMAIL_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ejecutar Reporte": {
+      "main": [
+        [
+          {
+            "node": "Consultar Ventas 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Ventas 1": {
+      "main": [
+        [
+          {
+            "node": "Procesar Resultados 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar Resultados 2": {
+      "main": [
+        [
+          {
+            "node": "Enviar Reporte 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "522a9811-0e01-4767-8eaf-25a0cef5c352",
+  "meta": {
+    "instanceId": "8b038df3-d5f9-4a56-8b18-c528f893e786"
+  },
+  "id": "607123bd-75d9-43b3-aa23-a6a278ecac86",
+  "tags": [],
+  "description": "Consulta MySQL y envía reporte por email"
+}

@@ -1,0 +1,135 @@
+{
+  "name": "Procesamiento Condicional",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "WEBHOOK_PATH_PLACEHOLDER",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Recibir Datos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "4820bb58-fc50-4de5-a4fb-3b6841a73080",
+      "webhookId": "500b624e-ed35-4182-ada6-1b66f1521198"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "condition1",
+              "leftValue": "={{ $json.body.urgencia }}",
+              "rightValue": "alta",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Verificar Urgencia 1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        470,
+        300
+      ],
+      "id": "1084addb-c952-4701-ada7-7ee2145739cb"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#urgente",
+        "text": "🚨 URGENTE: {{ $json.body.mensaje }}",
+        "otherOptions": {}
+      },
+      "name": "Slack - Urgente 2",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        690,
+        300
+      ],
+      "id": "ca8d9baf-e610-4913-a6df-550f0325a8ed",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "CREDENTIAL_SLACK_ID",
+          "name": "CREDENTIAL_SLACK_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "sendTo": "equipo@ejemplo.com",
+        "subject": "SUBJECT_PLACEHOLDER",
+        "message": "MESSAGE_PLACEHOLDER"
+      },
+      "name": "Email - Normal 3",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        910,
+        300
+      ],
+      "id": "938c39ca-085a-4003-9775-f63d46330b49",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CREDENTIAL_GMAIL_ID",
+          "name": "CREDENTIAL_GMAIL_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recibir Datos": {
+      "main": [
+        [
+          {
+            "node": "Verificar Urgencia 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Urgencia 1": {
+      "main": [
+        [
+          {
+            "node": "Slack - Urgente 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email - Normal 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d38ab2ab-4718-4a17-850f-c9a900442eea",
+  "meta": {
+    "instanceId": "5199725d-7b6c-475d-b36e-4cc0ac514356"
+  },
+  "id": "fdc8aca5-1fcf-4104-a4b6-43ef39f562e8",
+  "tags": [],
+  "description": "Procesa datos de forma diferente según condiciones"
+}

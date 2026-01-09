@@ -1,0 +1,131 @@
+{
+  "name": "Webhook → Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "formulario-contacto",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Recibir Formulario",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "9d601721-cb7f-44b5-91fe-509fe1b343f3",
+      "webhookId": "046be2a3-1540-401c-9c3b-ccc5bb58b348"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33f3514b-b178-4cb5-bfac-985cfe0f4bc5",
+              "name": "nombre",
+              "value": "{{ $json.body.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "df631f55-480c-4e8c-9efc-c3a81dfa5164",
+              "name": "email",
+              "value": "{{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "e37bb453-aa8d-461c-9e8b-9a632f5ee3f3",
+              "name": "mensaje",
+              "value": "{{ $json.body.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "65de4364-c333-41e1-b407-65f1686c9c2a",
+              "name": "fecha",
+              "value": "{{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Formatear Datos 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        470,
+        300
+      ],
+      "id": "3d4de449-102e-4d4d-a023-c6de40c16247"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "SPREADSHEET_ID_PLACEHOLDER"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "SHEET_NAME_PLACEHOLDER"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "name": "Guardar en Sheets 2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        690,
+        300
+      ],
+      "id": "61fd7a6c-32d4-4423-9d85-7066f92789a5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIAL_GSHEETS_ID",
+          "name": "CREDENTIAL_GSHEETS_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recibir Formulario": {
+      "main": [
+        [
+          {
+            "node": "Formatear Datos 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Datos 1": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Sheets 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01c2f9a3-202c-4bf3-a93f-bc925172693b",
+  "meta": {
+    "instanceId": "95a09d67-baf6-4773-b6f9-60528c455f2a"
+  },
+  "id": "2afe5181-6adb-43b7-bc23-e603e0071ed6",
+  "tags": [],
+  "description": "Recibe datos por webhook y los guarda en Google Sheets"
+}

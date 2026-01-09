@@ -1,0 +1,225 @@
+{
+  "name": "Webhook → API → Notificación",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "nuevo-pedido",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Recibir Pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "4a45c21a-983b-4650-8928-1467c25c98ce",
+      "webhookId": "a148b535-c331-4346-9935-35bf162a17ef"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eeee99fc-3713-40ec-bd98-715121710dea",
+              "name": "pedido_id",
+              "value": "{{ $json.body.id }}",
+              "type": "string"
+            },
+            {
+              "id": "5922f555-bae4-48c0-b06f-9866b16fb247",
+              "name": "cliente",
+              "value": "{{ $json.body.cliente }}",
+              "type": "string"
+            },
+            {
+              "id": "d69642ba-8ff6-46e7-9e95-f61e0fc72043",
+              "name": "total",
+              "value": "{{ $json.body.total }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Preparar Datos API 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        470,
+        300
+      ],
+      "id": "8442284b-5fcb-42fc-9d59-64b0c022bc4e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-validacion.ejemplo.com/pedidos",
+        "authentication": "genericCredentialType",
+        "options": {}
+      },
+      "name": "Validar con API 2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        690,
+        300
+      ],
+      "id": "7d63eb88-56ef-4938-a3be-a25128a9cdd6",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CREDENTIAL_ID_PLACEHOLDER",
+          "name": "CREDENTIAL_NAME_PLACEHOLDER"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "check_status",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "¿Validación OK? 3",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        910,
+        300
+      ],
+      "id": "666ef2e9-1b93-4ae5-b227-bca655537201"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "ABC123_ID_SHEETS"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "SHEET_NAME_PLACEHOLDER"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "name": "Guardar Pedido OK 4",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1130,
+        300
+      ],
+      "id": "b38c87b3-6e27-40ca-a2f1-0a3a4a4042e2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIAL_GSHEETS_ID",
+          "name": "CREDENTIAL_GSHEETS_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#errores",
+        "text": "❌ Error validando pedido {{ $json.body.id }}",
+        "otherOptions": {}
+      },
+      "name": "Notificar Error 5",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        1350,
+        300
+      ],
+      "id": "b64b76f6-ffd6-49fb-8793-17c07c837e3a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "CREDENTIAL_SLACK_ID",
+          "name": "CREDENTIAL_SLACK_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recibir Pedido": {
+      "main": [
+        [
+          {
+            "node": "Preparar Datos API 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Datos API 1": {
+      "main": [
+        [
+          {
+            "node": "Validar con API 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar con API 2": {
+      "main": [
+        [
+          {
+            "node": "¿Validación OK? 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Validación OK? 3": {
+      "main": [
+        [
+          {
+            "node": "Guardar Pedido OK 4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar Error 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5eb8a55f-6d9d-4872-bebc-8bccc5e56362",
+  "meta": {
+    "instanceId": "78eac06d-50cd-4515-b65d-72f3dbd7aac0"
+  },
+  "id": "23fa881e-2aca-4e27-bdf0-7ea4224ede52",
+  "tags": [],
+  "description": "Recibe datos, consulta API externa y notifica resultado"
+}

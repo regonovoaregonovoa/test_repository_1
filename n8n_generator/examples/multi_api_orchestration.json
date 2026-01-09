@@ -1,0 +1,185 @@
+{
+  "name": "Sincronización Multi-API",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Iniciar Sync",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "608274c9-d59a-4450-b908-e433ca31866a"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://crm.ejemplo.com/api/clientes",
+        "authentication": "none",
+        "options": {}
+      },
+      "name": "Obtener Datos CRM 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        470,
+        300
+      ],
+      "id": "12adb4d8-7f53-4bf0-8240-240ec5ae6dea"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\n// Transformar formato de datos\nconst transformed = items.map(item => ({\n  json: {\n    id_cliente: item.json.id,\n    nombre_completo: `${item.json.nombre} ${item.json.apellido}`,\n    email: item.json.email,\n    telefono: item.json.phone || 'N/A',\n    fecha_actualizacion: new Date().toISOString()\n  }\n}));\n\nreturn transformed;\n"
+      },
+      "name": "Transformar Datos 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        300
+      ],
+      "id": "e7b93e11-693c-4221-bb34-a4dff4a0802b"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://erp.ejemplo.com/api/sync",
+        "authentication": "none",
+        "options": {}
+      },
+      "name": "Actualizar ERP 3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        910,
+        300
+      ],
+      "id": "6b386d95-b03c-411a-b52e-859017c41b37"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "SPREADSHEET_ID_PLACEHOLDER"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "SHEET_NAME_PLACEHOLDER"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "name": "Backup en Sheets 4",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1130,
+        300
+      ],
+      "id": "d90a5957-3154-4a47-882e-63f749100c55",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIAL_GSHEETS_ID",
+          "name": "CREDENTIAL_GSHEETS_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#automatizaciones",
+        "text": "✅ Sync completado: {{ $json.total_procesados }} registros",
+        "otherOptions": {}
+      },
+      "name": "Notificar Completado 5",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        1350,
+        300
+      ],
+      "id": "98081593-e222-4623-a43d-07844f0dd0de",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "CREDENTIAL_SLACK_ID",
+          "name": "CREDENTIAL_SLACK_NAME"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar Sync": {
+      "main": [
+        [
+          {
+            "node": "Obtener Datos CRM 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Datos CRM 1": {
+      "main": [
+        [
+          {
+            "node": "Transformar Datos 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transformar Datos 2": {
+      "main": [
+        [
+          {
+            "node": "Actualizar ERP 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar ERP 3": {
+      "main": [
+        [
+          {
+            "node": "Backup en Sheets 4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup en Sheets 4": {
+      "main": [
+        [
+          {
+            "node": "Notificar Completado 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "18867566-e711-4a60-bb44-0cc39c4a83f8",
+  "meta": {
+    "instanceId": "cf74d6d4-2322-4831-bbd0-ca9066ba5ee2"
+  },
+  "id": "ce9f3b51-da61-411d-ab5b-a527d58ee2b0",
+  "tags": [],
+  "description": "Obtiene datos de API 1, procesa y envía a API 2 y 3"
+}

@@ -1,0 +1,11 @@
+# n8n Workflow Generator - Dependencias Python
+#
+# Este proyecto usa solo la librería estándar de Python 3.6+
+# No se requieren dependencias externas para el funcionamiento básico
+#
+# Versión mínima de Python: 3.6
+
+# Dependencias opcionales para desarrollo:
+# pytest>=7.0.0  # Para tests (si se añaden en el futuro)
+# black>=22.0.0  # Para formateo de código
+# flake8>=4.0.0  # Para linting
